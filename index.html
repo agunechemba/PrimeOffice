@@ -4,6 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>PrimeOffice</title>
+<meta name="theme-color" content="#2563eb" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" type="image/png" href="icon-192.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <style>
 :root{
   --primary:#2563eb; --primary-hover:#1d4ed8; --primary-soft:#eff6ff;
@@ -3790,6 +3794,13 @@ function render() {
   return go("home");
 }
 render();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch((e) => console.warn("Offline support unavailable:", e));
+  });
+}
 </script>
 </body>
 </html>
