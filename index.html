@@ -3797,9 +3797,25 @@ render();
 </script>
 <script>
 if ("serviceWorker" in navigator) {
+  let told = "";
+  const say = (key, text) => { if (told !== key) { told = key; showToast(text); } };
+  const checkOffline = async () => {
+    const reg = await navigator.serviceWorker.ready;
+    const channel = new MessageChannel();
+    channel.port1.onmessage = (e) => {
+      if (e.data) return say("missing", "Offline setup incomplete. Stay online and reopen PrimeOffice.");
+      let seen = false;
+      try { seen = localStorage.getItem("primeoffice-offline-ready") === "1"; localStorage.setItem("primeoffice-offline-ready", "1"); } catch (err) {}
+      if (!seen) say("ready", "PrimeOffice is ready to work offline");
+    };
+    reg.active.postMessage("ensure-offline", [channel.port2]);
+  };
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch((e) => console.warn("Offline support unavailable:", e));
+    navigator.serviceWorker.register("sw.js").then(checkOffline).catch((e) => console.warn("Offline support unavailable:", e));
+    // Ask the browser not to clear saved documents when space runs low.
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   });
+  window.addEventListener("online", checkOffline);
 }
 </script>
 </body>
